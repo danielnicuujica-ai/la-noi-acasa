@@ -384,6 +384,15 @@
               <option value="📸 Poză / Moment">📸 Poză / Moment</option>
               <option value="🤝 Cer / Ofer Ajutor">🤝 Cer / Ofer Ajutor</option>
             </select>
+        <button type="button" class="btn" style="background: #e0f2fe; color: #0369a1; padding: 8px 12px;" onclick="const b=document.getElementById('pollBuilder'); b.style.display = b.style.display==='none' ? 'block' : 'none';">📊 Adaugă sondaj</button>
+      </div>
+      <div id="pollBuilder" style="display: none; background: #f8fafc; border: 1px dashed #94a3b8; border-radius: 12px; padding: 10px; margin-bottom: 10px;">
+        <div style="font-size: 0.85rem; font-weight: 700; margin-bottom: 6px; color: #1e3a8a;">📊 Opțiuni sondaj (scrie întrebarea jos și completează 2–4 variante):</div>
+        <input type="text" id="pollOpt1" placeholder="Varianta 1 (ex: 🇷🇴 România)" style="margin-bottom: 6px;" />
+        <input type="text" id="pollOpt2" placeholder="Varianta 2 (ex: 🇩🇪 Germania / Austria)" style="margin-bottom: 6px;" />
+        <input type="text" id="pollOpt3" placeholder="Varianta 3 (opțional)" style="margin-bottom: 6px;" />
+        <input type="text" id="pollOpt4" placeholder="Varianta 4 (opțional)" style="margin-bottom: 0;" />
+
           </div>
           <textarea id="postText" rows="3" placeholder="Ce mai e nou pe la tine? Scrie o poveste, o întrebare sau un anunț de ajutor..."></textarea>
           <div class="emoji-bar">
@@ -735,13 +744,18 @@
 
       let image_url = "";
       if (file) image_url = await uploadImage(file);
+    const opts = [1, 2, 3, 4].map(i => (document.getElementById("pollOpt" + i)?.value || "").trim()).filter(Boolean);
+    const pollTag = opts.length >= 2 ? `[POLL:${opts.join("|")}]` : "";
+    const continut = `[${tag}]${pollTag} ${rawText}`;
+    const { error } = await sb.from("lna_posts").insert({ user_id: currentUser.id, continut, image_url });
+    if (error) return showMsg("Eroare postare: " + error.message, true);
 
-      const continut = `[${tag}] ${rawText}`;
-      const { error } = await sb.from("lna_posts").insert({ user_id: currentUser.id, continut, image_url });
-      if (error) return showMsg("Eroare postare: " + error.message, true);
+    document.getElementById("postText").value = "";
+    document.getElementById("postFile").value = "";
+    [1, 2, 3, 4].forEach(i => { const el = document.getElementById("pollOpt" + i); if (el) el.value = ""; });
+    const pb = document.getElementById("pollBuilder"); if (pb) pb.style.display = "none";
 
-      document.getElementById("postText").value = "";
-      document.getElementById("postFile").value = "";
+   
       showMsg("Postare publicată!");
       await loadPosts(true);
     }
@@ -761,10 +775,26 @@
     }
 
     function parsePostContent(raw) {
-      const m = raw.match(/^\[(.*?)\]\s*(.*)$/s);
-      if (m) return { tag: m[1], text: m[2] };
-      return { tag: "💬 Discuție / Poveste", text: raw };
-    }
+    let str = raw || "";
+    let tag = "💬 Discuție / Poveste";
+    const mTag = str.match(/^\[(.*?)\]\s*(.*)$/s);
+    if (mTag) { tag = mTag[1]; str = mTag[2]; }
+    let poll = null;
+    const mPoll = str.match(/^\[POLL:(.*?)\]\s*(.*)$/s);
+    if (mPoll) { poll = mPoll[1].split("|"); str = mPoll[2]; }
+    return { tag, poll, text: str };
+  }
+
+  async function votePoll(postId, optIdx) {
+    if (!currentUser) return document.getElementById("authSection").scrollIntoView({ behavior: "smooth" });
+    const post = allPosts.find(p => p.id === postId);
+    if (!post) return;
+    const already = (post.comments || []).some(c => c.user_id === currentUser.id && c.continut.startsWith("[VOTE:"));
+    if (already) return showMsg("Ai votat deja la acest sondaj!", true);
+    await sb.from("lna_comments").insert({ post_id: postId, user_id: currentUser.id, continut: `[VOTE:${optIdx}]` });
+    await loadPosts(true);
+  }
+
 
     function renderAvatarHTML(prof) {
       if (prof && prof.avatar_url) {
@@ -808,10 +838,26 @@
 
         const dateStr = new Date(p.created_at).toLocaleString("ro-RO", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
 
-      const commentsHtml = (p.comments || []).map(c => {
+          const visibleComments = (p.comments || []).filter(c => !c.continut.startsWith("[VOTE:"));
+    const commentsHtml = visibleComments.map(c => {
+
         const cp = allProfiles[c.user_id] || { nume: "Membru" };
         return `<div class="comment-item"><strong>${escapeHtml(cp.nume)}:</strong> ${escapeHtml(c.continut)}</div>`;
       }).join("");
+    let pollHTML = "";
+    if (parsed.poll && parsed.poll.length >= 2) {
+      const votes = (p.comments || []).filter(c => c.continut.startsWith("[VOTE:"));
+      const totalVotes = votes.length;
+      const myVote = currentUser ? votes.find(c => c.user_id === currentUser.id) : null;
+      pollHTML = `<div style="background:#f1f5f9; border-radius:12px; padding:10px; margin:10px 0;">` +
+        parsed.poll.map((opt, idx) => {
+          const cnt = votes.filter(v => v.continut === `[VOTE:${idx}]`).length;
+          const pct = totalVotes ? Math.round((cnt / totalVotes) * 100) : 0;
+          const chosen = myVote && myVote.continut === `[VOTE:${idx}]`;
+          return `<button type="button" onclick="votePoll('${p.id}', ${idx})" style="display:block; width:100%; text-align:left; margin-bottom:6px; padding:8px 12px; border-radius:10px; border:1px solid ${chosen ? '#1d4ed8' : '#cbd5e1'}; background:linear-gradient(90deg, #dbeafe ${pct}%, #ffffff ${pct}%); font-weight:${chosen ? '700' : '500'}; cursor:pointer; color:#0f172a;">${chosen ? '✅ ' : ''}${escapeHtml(opt)} <span style="float:right; color:#475569; font-size:0.85rem;">${pct}% (${cnt})</span></button>`;
+        }).join("") +
+        `<div style="font-size:0.8rem; color:#64748b;">Total voturi: ${totalVotes}</div></div>`;
+    }
 
       return `
         <article class="card">
@@ -828,7 +874,7 @@
             </div>
           </div>
           <span class="post-tag">${escapeHtml(parsed.tag)}</span>
-          <p style="margin:4px 0 8px; white-space:pre-line;">${escapeHtml(parsed.text)}</p>
+          <p style="margin:4px 0 8px; white-space:pre-line;">${escapeHtml(parsed.text)}</p>${pollHTML}
           ${p.image_url ? `<img src="${p.image_url}" class="post-img" alt="">` : ""}
           <div class="post-actions">
             <button type="button" class="chip ${liked ? 'active' : ''}" onclick="toggleLike('${p.id}')">${liked ? '❤️' : '🤍'} Îmi place (${likes.length})</button>
