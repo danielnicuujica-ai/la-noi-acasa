@@ -624,7 +624,20 @@
 
     async function initSession() {
       const { data: { user } } = await sb.auth.getUser();
-      if (!user) return;
+      if (!user) {
+      document.getElementById("authSection").style.display = "block";
+      document.getElementById("appSection").style.display = "block";
+      const tabsBar = document.querySelector("#appSection .tabs");
+      if (tabsBar) tabsBar.style.display = "none";
+      const composer = document.getElementById("postText");
+      if (composer && composer.closest(".card")) composer.closest(".card").style.display = "none";
+      const { data: profs } = await sb.from("lna_profiles").select("*");
+      (profs || []).forEach(pr => { allProfiles[pr.user_id] = pr; });
+      await loadPosts(true);
+      return;
+    }
+
+
       currentUser = user;
       document.getElementById("authSection").style.display = "none";
       document.getElementById("appSection").style.display = "block";
@@ -762,9 +775,7 @@
     }
 
     function renderPosts() {
-      const blockedIds = new Set(
-        allFriends.filter(f => f.status === "blocked" && f.sender_id === currentUser.id).map(f => f.receiver_id)
-      );
+     const blockedIds = new Set(currentUser ? allFriends.filter(f => f.status === "blocked" && f.sender_id === currentUser.id).map(f => f.receiver_id) : []);
 
       const filtered = allPosts.filter(p => {
         if (blockedIds.has(p.user_id)) return false;
@@ -783,7 +794,8 @@
       }
 
       const myList = document.getElementById("myPostsList");
-      const mine = allPosts.filter(p => p.user_id === currentUser.id);
+         const mine = currentUser ? allPosts.filter(p => p.user_id === currentUser.id) : [];
+
       myList.innerHTML = mine.length ? mine.map(p => buildPostCard(p)).join("") : `<p style="color:var(--muted);">Nu ai publicat încă nicio postare.</p>`;
     }
 
@@ -791,9 +803,10 @@
       const prof = allProfiles[p.user_id] || { nume: "Membru", tara: "România" };
       const parsed = parsePostContent(p.continut);
       const likes = Array.isArray(p.likes) ? p.likes : [];
-      const liked = likes.includes(currentUser.id);
-      const canDel = p.user_id === currentUser.id || (myProfile && myProfile.is_admin);
-      const dateStr = new Date(p.created_at).toLocaleString("ro-RO", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
+    const liked = currentUser && likes.includes(currentUser.id);
+    const canDel = (currentUser && p.user_id === currentUser.id) || (myProfile && myProfile.is_admin);
+
+        const dateStr = new Date(p.created_at).toLocaleString("ro-RO", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
 
       const commentsHtml = (p.comments || []).map(c => {
         const cp = allProfiles[c.user_id] || { nume: "Membru" };
@@ -834,6 +847,8 @@
     }
 
     async function toggleLike(postId) {
+if (!currentUser) return document.getElementById("authSection").scrollIntoView({ behavior: "smooth" });
+
       const post = allPosts.find(x => x.id === postId);
       if (!post) return;
       let likes = Array.isArray(post.likes) ? [...post.likes] : [];
@@ -844,11 +859,15 @@
     }
 
     async function quickReact(postId, text) {
+if (!currentUser) return document.getElementById("authSection").scrollIntoView({ behavior: "smooth" });
+
       await sb.from("lna_comments").insert({ post_id: postId, user_id: currentUser.id, continut: text });
       await loadPosts();
     }
 
     async function addComment(postId) {
+if (!currentUser) return document.getElementById("authSection").scrollIntoView({ behavior: "smooth" });
+
       const inp = document.getElementById("comm-" + postId);
       const txt = inp.value.trim();
       if (!txt) return;
