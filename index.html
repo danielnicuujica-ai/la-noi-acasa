@@ -1,0 +1,1081 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>La Noi Acasă — Comunitatea Românilor din Țară și Diasporă</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #1d4ed8;
+      --primary-dark: #1e3a8a;
+      --accent: #d97706;
+      --soft: #eff6ff;
+      --danger: #dc2626;
+      --success: #16a34a;
+    }
+    body.dark {
+      --bg: #0b1120;
+      --card: #111827;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: #1e293b;
+      --primary: #3b82f6;
+      --primary-dark: #1d4ed8;
+      --accent: #f59e0b;
+      --soft: #172554;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .wrap {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 16px;
+      position: relative;
+      z-index: 1;
+    }
+    .hero {
+      background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 60%, #2563eb 100%);
+      color: #fff;
+      border-radius: 22px;
+      padding: 26px 24px;
+      margin-bottom: 18px;
+      box-shadow: 0 18px 36px -20px rgba(29, 78, 216, 0.65);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+    .hero h1 { margin: 0 0 6px; font-size: 1.75rem; }
+    .hero p { margin: 0; opacity: 0.92; font-size: 0.96rem; }
+    .top-links {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .pill-btn {
+      background: rgba(255,255,255,0.16);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.28);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.86rem;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .pill-btn:hover { background: rgba(255,255,255,0.26); }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 8px 24px -16px rgba(15, 23, 42, 0.15);
+    }
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .tab-btn {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 11px 8px;
+      border-radius: 14px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      position: relative;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .badge-dot {
+      background: #ef4444;
+      color: #fff;
+      font-size: 0.72rem;
+      padding: 1px 6px;
+      border-radius: 999px;
+      margin-left: 4px;
+    }
+    input, textarea, select {
+      width: 100%;
+      padding: 10px 13px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.95rem;
+      margin-bottom: 10px;
+    }
+    .btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.92rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+    }
+    .btn:hover { background: var(--primary-dark); }
+    .btn-amber { background: var(--accent); color: #fff; }
+    .btn-amber:hover { filter: brightness(0.94); }
+    .btn-ghost {
+      background: var(--soft);
+      color: var(--primary);
+      border: 1px solid transparent;
+    }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-sm { padding: 6px 11px; font-size: 0.82rem; border-radius: 10px; }
+    .emoji-bar {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .emoji-chip {
+      background: var(--soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 4px 9px;
+      cursor: pointer;
+      font-size: 1.05rem;
+    }
+    .filter-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .chip {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .post-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .author-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+    .avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: var(--soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      color: var(--primary);
+      border: 2px solid var(--primary);
+      flex-shrink: 0;
+    }
+    .post-tag {
+      display: inline-block;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--soft);
+      color: var(--primary);
+      margin-bottom: 8px;
+    }
+    .post-img {
+      width: 100%;
+      max-height: 420px;
+      object-fit: cover;
+      border-radius: 14px;
+      margin: 10px 0;
+      border: 1px solid var(--border);
+    }
+    .post-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      margin-top: 10px;
+    }
+    .comment-box {
+      background: var(--bg);
+      border-radius: 12px;
+      padding: 10px;
+      margin-top: 10px;
+    }
+    .comment-item {
+      font-size: 0.88rem;
+      padding: 5px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .comment-item:last-child { border-bottom: none; }
+    .profile-cover {
+      height: 120px;
+      border-radius: 16px;
+      background: linear-gradient(120deg, #1e3a8a, #2563eb, #d97706);
+      margin-bottom: -44px;
+    }
+    .profile-avatar-lg {
+      width: 88px;
+      height: 88px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 4px solid var(--card);
+      background: var(--soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin-left: 16px;
+      position: relative;
+      z-index: 2;
+    }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-card {
+      background: var(--card);
+      border-radius: 20px;
+      max-width: 580px;
+      width: 100%;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 20px;
+      border: 1px solid var(--border);
+    }
+    .new-banner {
+      background: var(--accent);
+      color: #fff;
+      text-align: center;
+      padding: 9px;
+      border-radius: 12px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      cursor: pointer;
+      display: none;
+    }
+    .msg-bubble {
+      padding: 9px 13px;
+      border-radius: 14px;
+      margin-bottom: 8px;
+      max-width: 80%;
+      font-size: 0.92rem;
+    }
+    .msg-mine {
+      background: var(--primary);
+      color: #fff;
+      margin-left: auto;
+    }
+    .msg-theirs {
+      background: var(--soft);
+      color: var(--text);
+    }
+    .alert {
+      padding: 10px 14px;
+      border-radius: 12px;
+      margin-bottom: 12px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      display: none;
+    }
+    .alert.err { background: #fee2e2; color: #991b1b; display: block; }
+    .alert.ok { background: #dcfce7; color: #166534; display: block; }
+    @media (max-width: 600px) {
+      .tabs { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- Hero Banner -->
+   <header id="heroHeader" style="margin-bottom: 18px; border-radius: 22px; overflow: hidden; box-shadow: 0 18px 40px -24px rgba(29, 78, 216, 0.55); border: 1px solid var(--border); background: #0f172a;">
+    <img src="banner-acasa.jpg" alt="La Noi Acasă — Comunitatea românilor din țară și din diaspora" style="display: block; width: 100%; height: auto;">
+    <div style="display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; padding: 10px 14px; background: linear-gradient(135deg, #0f172a, #1e3a8a);">
+      <a href="https://de-ai-nostri.vercel.app" target="_blank" rel="noopener" class="pill-btn">💖 De-ai Noștri</a>
+      <a href="https://atelier-digital-peach.vercel.app" target="_blank" rel="noopener" class="pill-btn">Atelier Digital</a>
+      <button type="button" class="pill-btn" onclick="toggleDark()">🌓 Temă</button>
+    </div>
+  </header>
+
+
+    <div id="statusBox" class="alert"></div>
+
+    <!-- Auth Section -->
+    <section id="authSection" class="card">
+      <h2 style="margin-top:0;">Intră în comunitate</h2>
+      <p style="color:var(--muted); margin-top:-6px;">Folosește același cont (e-mail și parolă) ca pe <strong>De-ai Noștri</strong> sau creează un cont nou. Profilul tău de socializare rămâne complet separat de cel de dating.</p>
+      <input type="email" id="authEmail" placeholder="Adresa ta de e-mail" />
+      <input type="password" id="authPass" placeholder="Parola (minim 6 caractere)" />
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <button type="button" class="btn" onclick="handleLogin()">🔑 Intră în cont</button>
+        <button type="button" class="btn btn-ghost" onclick="handleSignup()">✨ Creează cont nou</button>
+      </div>
+    </section>
+
+    <!-- Main App -->
+    <main id="appSection" style="display:none;">
+      <nav class="tabs">
+        <button type="button" class="tab-btn active" id="tab-feed" onclick="switchTab('feed')">📰 Flux</button>
+        <button type="button" class="tab-btn" id="tab-people" onclick="switchTab('people')">🤝 Oameni <span id="reqBadge" class="badge-dot" style="display:none;">0</span></button>
+        <button type="button" class="tab-btn" id="tab-messages" onclick="switchTab('messages')">💬 Mesaje</button>
+        <button type="button" class="tab-btn" id="tab-profile" onclick="switchTab('profile')">👤 Profilul Meu</button>
+      </nav>
+
+      <!-- TAB 1: FLUX -->
+      <section id="view-feed">
+        <div class="card">
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+            <select id="postTag" style="margin-bottom:0; max-width:240px;">
+              <option value="💬 Discuție / Poveste">💬 Discuție / Poveste</option>
+              <option value="📸 Poză / Moment">📸 Poză / Moment</option>
+              <option value="🤝 Cer / Ofer Ajutor">🤝 Cer / Ofer Ajutor</option>
+            </select>
+          </div>
+          <textarea id="postText" rows="3" placeholder="Ce mai e nou pe la tine? Scrie o poveste, o întrebare sau un anunț de ajutor..."></textarea>
+          <div class="emoji-bar">
+            <button type="button" class="emoji-chip" onclick="addEmoji('postText','😊')">😊</button>
+            <button type="button" class="emoji-chip" onclick="addEmoji('postText','❤️')">❤️</button>
+            <button type="button" class="emoji-chip" onclick="addEmoji('postText','👏')">👏</button>
+            <button type="button" class="emoji-chip" onclick="addEmoji('postText','😂')">😂</button>
+            <button type="button" class="emoji-chip" onclick="addEmoji('postText','🇷🇴')">🇷🇴</button>
+            <button type="button" class="emoji-chip" onclick="addEmoji('postText','☕')">☕</button>
+            <button type="button" class="emoji-chip" onclick="addEmoji('postText','🏡')">🏡</button>
+            <button type="button" class="emoji-chip" onclick="addEmoji('postText','🎉')">🎉</button>
+            <button type="button" class="emoji-chip" onclick="addEmoji('postText','🙏')">🙏</button>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+            <input type="file" id="postFile" accept="image/*" style="margin:0; max-width:270px;" />
+            <button type="button" class="btn" onclick="createPost()">📤 Publică postarea</button>
+          </div>
+        </div>
+
+        <div id="newPostsBanner" class="new-banner" onclick="loadPosts(true)">🔔 Au apărut postări noi! Apasă aici să le vezi.</div>
+
+        <!-- Filtre Țară & Tip -->
+        <div class="filter-row" id="countryFilters">
+          <button type="button" class="chip active" onclick="setCountryFilter('TOATE', this)">🌍 Toate țările</button>
+          <button type="button" class="chip" onclick="setCountryFilter('România', this)">🇷🇴 România</button>
+          <button type="button" class="chip" onclick="setCountryFilter('Germania', this)">🇩🇪 Germania</button>
+          <button type="button" class="chip" onclick="setCountryFilter('Italia', this)">🇮🇹 Italia</button>
+          <button type="button" class="chip" onclick="setCountryFilter('UK', this)">🇬🇧 UK</button>
+          <button type="button" class="chip" onclick="setCountryFilter('Spania', this)">🇪🇸 Spania</button>
+        </div>
+        <div class="filter-row" id="tagFilters">
+          <button type="button" class="chip active" onclick="setTagFilter('TOATE', this)">Toate postările</button>
+          <button type="button" class="chip" onclick="setTagFilter('💬 Discuție / Poveste', this)">💬 Discuții</button>
+          <button type="button" class="chip" onclick="setTagFilter('📸 Poză / Moment', this)">📸 Poze</button>
+          <button type="button" class="chip" onclick="setTagFilter('🤝 Cer / Ofer Ajutor', this)">🤝 Cer / Ofer Ajutor</button>
+        </div>
+
+        <div id="postsList"></div>
+      </section>
+
+      <!-- TAB 2: OAMENI & PRIETENI -->
+      <section id="view-people" style="display:none;">
+        <div class="card">
+          <h3 style="margin-top:0;">Caută români din țară și diasporă</h3>
+          <input type="text" id="peopleSearch" placeholder="Caută după nume, oraș sau țară..." oninput="renderPeople()" />
+          <div id="friendRequestsBox"></div>
+          <div id="peopleList"></div>
+        </div>
+      </section>
+
+      <!-- TAB 3: MESAJE -->
+      <section id="view-messages" style="display:none;">
+        <div class="card">
+          <h3 style="margin-top:0;">Mesaje private între prieteni</h3>
+          <select id="chatFriendSelect" onchange="loadMessages()">
+            <option value="">-- Alege un prieten pentru conversație --</option>
+          </select>
+          <div id="messagesBox" style="min-height:180px; max-height:360px; overflow-y:auto; padding:10px; background:var(--bg); border-radius:14px; border:1px solid var(--border); margin-bottom:10px;">
+            <p style="color:var(--muted); text-align:center;">Selectează un prieten din listă ca să începi conversația.</p>
+          </div>
+          <div class="emoji-bar">
+            <button type="button" class="emoji-chip" onclick="addEmoji('msgInput','😊')">😊</button>
+            <button type="button" class="emoji-chip" onclick="addEmoji('msgInput','❤️')">❤️</button>
+            <button type="button" class="emoji-chip" onclick="addEmoji('msgInput','👏')">👏</button>
+            <button type="button" class="emoji-chip" onclick="addEmoji('msgInput','😂')">😂</button>
+            <button type="button" class="emoji-chip" onclick="addEmoji('msgInput','☕')">☕</button>
+            <button type="button" class="emoji-chip" onclick="addEmoji('msgInput','🇷🇴')">🇷🇴</button>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <input type="text" id="msgInput" placeholder="Scrie un mesaj..." style="margin:0; flex:1; min-width:180px;" onkeydown="if(event.key==='Enter') sendMessage()" />
+            <input type="file" id="msgFile" accept="image/*" style="margin:0; max-width:210px;" />
+            <button type="button" class="btn" onclick="sendMessage()">Trimite</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: PROFILUL MEU -->
+      <section id="view-profile" style="display:none;">
+        <div class="card" style="padding:0; overflow:hidden;">
+          <div class="profile-cover"></div>
+          <div style="padding:0 18px 18px;">
+            <div id="myAvatarPreview" class="profile-avatar-lg">👤</div>
+            <h2 id="myNamePreview" style="margin:8px 0 2px;">Membru La Noi Acasă</h2>
+            <p id="myLocPreview" style="margin:0 0 8px; color:var(--muted); font-size:0.9rem;">📍 România</p>
+            <p id="myBioPreview" style="margin:0 0 14px; font-size:0.95rem;"></p>
+
+                   <div style="margin-top: 12px;">
+          <button type="button" class="btn" style="background: #e2e8f0; color: #0f172a; font-weight: 700;" onclick="const el=document.getElementById('editProfileBox'); el.style.display = el.style.display==='none' ? 'block' : 'none';">✏️ Editează profilul</button>
+        </div>
+        <div id="editProfileBox" style="display: none; margin-top: 14px; border-top: 1px solid var(--border); padding-top: 14px;">
+
+            <h3 style="margin-top:0;">Editează profilul de socializare</h3>
+            <label style="font-size:0.85rem; color:var(--muted);">Poză de profil:</label>
+            <input type="file" id="avatarFile" accept="image/*" />
+            <input type="text" id="profNume" placeholder="Numele afișat" />
+            <input type="text" id="profLocalitate" placeholder="Localitate / Oraș (ex: Cluj, München, Londra)" />
+            <select id="profTara">
+              <option value="România">🇷🇴 România</option>
+              <option value="Germania">🇩🇪 Germania</option>
+              <option value="Italia">🇮🇹 Italia</option>
+              <option value="UK">🇬🇧 UK (Marea Britanie)</option>
+              <option value="Spania">🇪🇸 Spania</option>
+              <option value="Franța">🇫🇷 Franța</option>
+              <option value="Altă țară">🌍 Altă țară</option>
+            </select>
+            <textarea id="profBio" rows="2" placeholder="Câteva cuvinte despre tine..."></textarea>
+            <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:space-between;">
+              <button type="button" class="btn" onclick="saveProfile()">💾 Salvează profilul</button>
+              <button type="button" class="btn btn-ghost" onclick="handleLogout()">🚪 Ieși din cont</button>
+            </div>
+          </div>
+        </div>
+</div>
+        <div class="card">
+          <h3 style="margin-top:0;">Postările mele din comunitate 📝</h3>
+          <div id="myPostsList"></div>
+        </div>
+
+       <div style="text-align: center; margin-top: 18px;">
+  <button type="button" style="background: transparent; border: 1px solid #cbd5e1; color: #64748b; padding: 7px 14px; border-radius: 10px; font-size: 0.85rem; cursor: pointer;" onclick="const g=document.getElementById('gdprBox'); g.style.display = g.style.display==='none' ? 'block' : 'none';">🔒 Confidențialitate, GDPR & Cont</button>
+  <div id="gdprBox" style="display: none; background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 16px; margin-top: 10px; max-width: 560px; margin-inline: auto;">
+    <p style="font-size: 0.88rem; color: #475569; margin: 0 0 12px;">Adresa exactă și telefonul nu sunt afișate public. Poți raporta orice postare abuzivă sau îți poți șterge definitiv contul și toate datele oricând.</p>
+    <button type="button" onclick="deleteMyAccount()" style="background: #dc2626; color: #fff; border: none; padding: 9px 16px; border-radius: 10px; font-weight: 700; cursor: pointer;">🗑️ Șterge definitiv contul meu</button>
+  </div>
+</div>
+
+      </section>
+    </main>
+
+    <!-- Footer & Coffee Support -->
+    <footer class="card" style="text-align:center;">
+      <p style="margin:0 0 10px; font-size:0.94rem;">Îți place comunitatea <strong>La Noi Acasă</strong>? Dacă vrei să ne ții serverele treze:</p>
+      <button type="button" class="btn btn-amber" onclick="openSupportPayPal()">☕ Cumpără-mi o cafea</button>
+      <div style="margin-top:14px; font-size:0.84rem; color:var(--muted);">
+        <button type="button" class="chip" onclick="shareApp()">📲 Distribuie La Noi Acasă</button>
+        <span style="margin:0 6px;">•</span>
+        <a href="https://de-ai-nostri.vercel.app" target="_blank" rel="noopener" style="color:var(--primary); text-decoration:none;">De-ai Noștri (25+)</a>
+        <span style="margin:0 6px;">•</span>
+        <a href="https://atelier-digital-peach.vercel.app" target="_blank" rel="noopener" style="color:var(--primary); text-decoration:none;">Atelier Digital</a>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Public Member Profile Modal -->
+  <div id="memberModal" class="modal-backdrop" onclick="if(event.target===this) closeMemberModal()">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <strong>Profil membru</strong>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="closeMemberModal()">✕ Închide</button>
+      </div>
+      <div id="memberModalBody"></div>
+    </div>
+  </div>
+
+  <!-- Decor discret fundal cu mini-iconițe -->
+  <div aria-hidden="true" style="position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; opacity: 0.14; font-size: 28px; user-select: none;">
+    <span style="position: absolute; top: 12%; left: 3%; transform: rotate(-12deg);">🏡</span>
+    <span style="position: absolute; top: 24%; right: 4%; transform: rotate(10deg);">🇷🇴</span>
+    <span style="position: absolute; top: 38%; left: 2.5%; transform: rotate(8deg);">☕</span>
+    <span style="position: absolute; top: 52%; right: 3%; transform: rotate(-14deg);">💬</span>
+    <span style="position: absolute; top: 67%; left: 3.5%; transform: rotate(-8deg);">🤝</span>
+    <span style="position: absolute; top: 79%; right: 4.5%; transform: rotate(12deg);">🌍</span>
+    <span style="position: absolute; top: 90%; left: 4%; transform: rotate(6deg);">✨</span>
+  </div>
+
+  <script>
+    const SUPABASE_URL = "https://nztijrwjfsoxsqauecyi.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_l2WfhDc8e9MbM2Fdxg8dwA_JmQQwrCN";
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    let currentUser = null;
+    let myProfile = null;
+    let allProfiles = {};
+    let allPosts = [];
+    let allFriends = [];
+    let countryFilter = "TOATE";
+    let tagFilter = "TOATE";
+    let latestPostId = null;
+
+    function showMsg(txt, isErr = false) {
+      const box = document.getElementById("statusBox");
+      box.textContent = txt;
+      box.className = "alert " + (isErr ? "err" : "ok");
+      setTimeout(() => { box.className = "alert"; }, 4500);
+    }
+
+    function toggleDark() {
+      document.body.classList.toggle("dark");
+      localStorage.setItem("lna_dark", document.body.classList.contains("dark") ? "1" : "0");
+    }
+    if (localStorage.getItem("lna_dark") === "1") document.body.classList.add("dark");
+
+    function addEmoji(id, em) {
+      const el = document.getElementById(id);
+      el.value += em;
+      el.focus();
+    }
+
+    function openSupportPayPal() {
+      const base = "https:" + "//www.paypal.com" + "/cgi-bin/webscr?cmd=_xclick";
+      const u = [base, "business=Danielnicuujica@gmail.com", "item_name=Cafea+pentru+La+Noi+Acasa", "amount=3.00", "currency_code=EUR"].join("&");
+      window.open(u, "_blank", "noopener");
+    }
+
+    function shareApp() {
+      const url = window.location.href;
+      if (navigator.share) {
+        navigator.share({ title: "La Noi Acasă", text: "Hai în comunitatea românilor din țară și diasporă!", url });
+      } else {
+        navigator.clipboard.writeText(url);
+        showMsg("Link-ul paginii a fost copiat!");
+      }
+    }
+
+    async function handleLogin() {
+      const email = document.getElementById("authEmail").value.trim();
+      const password = document.getElementById("authPass").value;
+      if (!email || !password) return showMsg("Completează e-mailul și parola.", true);
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) return showMsg("Eroare conectare: " + error.message, true);
+      initSession();
+    }
+
+    async function handleSignup() {
+      const email = document.getElementById("authEmail").value.trim();
+      const password = document.getElementById("authPass").value;
+      if (!email || password.length < 6) return showMsg("Introdu un e-mail valid și o parolă de minim 6 caractere.", true);
+      const { error } = await sb.auth.signUp({ email, password });
+      if (error) return showMsg("Eroare înregistrare: " + error.message, true);
+      showMsg("Cont creat! Te conectăm...");
+      initSession();
+    }
+
+    async function handleLogout() {
+      await sb.auth.signOut();
+      location.reload();
+    }
+
+    async function initSession() {
+      const { data: { user } } = await sb.auth.getUser();
+      if (!user) return;
+      currentUser = user;
+      document.getElementById("authSection").style.display = "none";
+      document.getElementById("appSection").style.display = "block";
+
+      let { data: prof } = await sb.from("lna_profiles").select("*").eq("user_id", user.id).single();
+      if (!prof) {
+        const defaultName = user.email ? user.email.split("@")[0] : "Membru";
+        const { data: created } = await sb.from("lna_profiles").insert({ user_id: user.id, nume: defaultName }).select().single();
+        prof = created;
+      }
+      myProfile = prof;
+      fillMyProfileUI();
+      await loadProfiles();
+      await loadFriends();
+      await loadPosts(true);
+    }
+
+    function fillMyProfileUI() {
+      if (!myProfile) return;
+      document.getElementById("profNume").value = myProfile.nume || "";
+      document.getElementById("profLocalitate").value = myProfile.localitate || "";
+      document.getElementById("profTara").value = myProfile.tara || "România";
+      document.getElementById("profBio").value = myProfile.bio || "";
+
+      document.getElementById("myNamePreview").textContent = myProfile.nume || "Membru La Noi Acasă";
+      document.getElementById("myLocPreview").textContent = "📍 " + [myProfile.localitate, myProfile.tara].filter(Boolean).join(", ");
+      document.getElementById("myBioPreview").textContent = myProfile.bio || "";
+      const avBox = document.getElementById("myAvatarPreview");
+      if (myProfile.avatar_url) {
+        avBox.innerHTML = `<img src="${myProfile.avatar_url}" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">`;
+      } else {
+        avBox.textContent = (myProfile.nume || "M")[0].toUpperCase();
+      }
+    }
+
+    async function uploadImage(file) {
+      if (!file) return "";
+      const ext = file.name.split(".").pop();
+      const path = `${currentUser.id}/${Date.now()}.${ext}`;
+      const { error } = await sb.storage.from("lna-media").upload(path, file, { upsert: true });
+      if (error) { showMsg("Eroare încărcare poză: " + error.message, true); return ""; }
+      const { data } = sb.storage.from("lna-media").getPublicUrl(path);
+      return data.publicUrl;
+    }
+
+    async function saveProfile() {
+      const file = document.getElementById("avatarFile").files[0];
+      let avatar_url = myProfile.avatar_url || "";
+      if (file) {
+        const up = await uploadImage(file);
+        if (up) avatar_url = up;
+      }
+      const updates = {
+        nume: document.getElementById("profNume").value.trim() || "Membru",
+        localitate: document.getElementById("profLocalitate").value.trim(),
+        tara: document.getElementById("profTara").value,
+        bio: document.getElementById("profBio").value.trim(),
+        avatar_url
+      };
+      const { data, error } = await sb.from("lna_profiles").update(updates).eq("user_id", currentUser.id).select().single();
+      if (error) return showMsg("Eroare salvare: " + error.message, true);
+      myProfile = data;
+      allProfiles[currentUser.id] = data;
+      fillMyProfileUI();
+      renderPosts();
+      showMsg("Profil actualizat cu succes!");
+    }
+
+    async function loadProfiles() {
+      const { data } = await sb.from("lna_profiles").select("*");
+      allProfiles = {};
+      (data || []).forEach(p => { allProfiles[p.user_id] = p; });
+      renderPeople();
+    }
+
+    function setCountryFilter(c, btn) {
+      countryFilter = c;
+      document.querySelectorAll("#countryFilters .chip").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderPosts();
+    }
+
+    function setTagFilter(t, btn) {
+      tagFilter = t;
+      document.querySelectorAll("#tagFilters .chip").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderPosts();
+    }
+
+    async function createPost() {
+      const rawText = document.getElementById("postText").value.trim();
+      const tag = document.getElementById("postTag").value;
+      const file = document.getElementById("postFile").files[0];
+      if (!rawText && !file) return showMsg("Scrie un mesaj sau alege o poză.", true);
+
+      let image_url = "";
+      if (file) image_url = await uploadImage(file);
+
+      const continut = `[${tag}] ${rawText}`;
+      const { error } = await sb.from("lna_posts").insert({ user_id: currentUser.id, continut, image_url });
+      if (error) return showMsg("Eroare postare: " + error.message, true);
+
+      document.getElementById("postText").value = "";
+      document.getElementById("postFile").value = "";
+      showMsg("Postare publicată!");
+      await loadPosts(true);
+    }
+
+    async function loadPosts(resetBanner = false) {
+      if (resetBanner) document.getElementById("newPostsBanner").style.display = "none";
+      const { data: posts } = await sb.from("lna_posts").select("*").order("created_at", { ascending: false }).limit(60);
+      const { data: comments } = await sb.from("lna_comments").select("*").order("created_at", { ascending: true });
+      const commMap = {};
+      (comments || []).forEach(c => {
+        if (!commMap[c.post_id]) commMap[c.post_id] = [];
+        commMap[c.post_id].push(c);
+      });
+      allPosts = (posts || []).map(p => ({ ...p, comments: commMap[p.id] || [] }));
+      if (allPosts.length > 0) latestPostId = allPosts[0].id;
+      renderPosts();
+    }
+
+    function parsePostContent(raw) {
+      const m = raw.match(/^\[(.*?)\]\s*(.*)$/s);
+      if (m) return { tag: m[1], text: m[2] };
+      return { tag: "💬 Discuție / Poveste", text: raw };
+    }
+
+    function renderAvatarHTML(prof) {
+      if (prof && prof.avatar_url) {
+        return `<img src="${prof.avatar_url}" class="avatar" alt="">`;
+      }
+      const ch = prof && prof.nume ? prof.nume[0].toUpperCase() : "M";
+      return `<div class="avatar">${ch}</div>`;
+    }
+
+    function renderPosts() {
+      const blockedIds = new Set(
+        allFriends.filter(f => f.status === "blocked" && f.sender_id === currentUser.id).map(f => f.receiver_id)
+      );
+
+      const filtered = allPosts.filter(p => {
+        if (blockedIds.has(p.user_id)) return false;
+        const prof = allProfiles[p.user_id] || {};
+        const parsed = parsePostContent(p.continut);
+        if (countryFilter !== "TOATE" && prof.tara !== countryFilter) return false;
+        if (tagFilter !== "TOATE" && parsed.tag !== tagFilter) return false;
+        return true;
+      });
+
+      const list = document.getElementById("postsList");
+      if (!filtered.length) {
+        list.innerHTML = `<div class="card" style="text-align:center; color:var(--muted);">Nicio postare pentru filtrul ales. Fii tu primul care scrie!</div>`;
+      } else {
+        list.innerHTML = filtered.map(p => buildPostCard(p)).join("");
+      }
+
+      const myList = document.getElementById("myPostsList");
+      const mine = allPosts.filter(p => p.user_id === currentUser.id);
+      myList.innerHTML = mine.length ? mine.map(p => buildPostCard(p)).join("") : `<p style="color:var(--muted);">Nu ai publicat încă nicio postare.</p>`;
+    }
+
+    function buildPostCard(p) {
+      const prof = allProfiles[p.user_id] || { nume: "Membru", tara: "România" };
+      const parsed = parsePostContent(p.continut);
+      const likes = Array.isArray(p.likes) ? p.likes : [];
+      const liked = likes.includes(currentUser.id);
+      const canDel = p.user_id === currentUser.id || (myProfile && myProfile.is_admin);
+      const dateStr = new Date(p.created_at).toLocaleString("ro-RO", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
+
+      const commentsHtml = (p.comments || []).map(c => {
+        const cp = allProfiles[c.user_id] || { nume: "Membru" };
+        return `<div class="comment-item"><strong>${escapeHtml(cp.nume)}:</strong> ${escapeHtml(c.continut)}</div>`;
+      }).join("");
+
+      return `
+        <article class="card">
+          <div class="post-head">
+            <div class="author-box" onclick="openMemberProfile('${p.user_id}')">
+              ${renderAvatarHTML(prof)}
+              <div>
+                <strong>${escapeHtml(prof.nume)}</strong>
+                <div style="font-size:0.8rem; color:var(--muted);">📍 ${escapeHtml([prof.localitate, prof.tara].filter(Boolean).join(", "))} • ${dateStr}</div>
+              </div>
+            </div>
+            <div>
+              ${canDel ? `<button type="button" class="btn btn-danger btn-sm" onclick="deletePost('${p.id}')">🗑️</button>` : `<button type="button" class="chip" onclick="reportPost('${p.id}','${p.user_id}')">🚩</button>`}
+            </div>
+          </div>
+          <span class="post-tag">${escapeHtml(parsed.tag)}</span>
+          <p style="margin:4px 0 8px; white-space:pre-line;">${escapeHtml(parsed.text)}</p>
+          ${p.image_url ? `<img src="${p.image_url}" class="post-img" alt="">` : ""}
+          <div class="post-actions">
+            <button type="button" class="chip ${liked ? 'active' : ''}" onclick="toggleLike('${p.id}')">${liked ? '❤️' : '🤍'} Îmi place (${likes.length})</button>
+            <button type="button" class="chip" onclick="quickReact('${p.id}','👏 Bravo!')">👏 Bravo</button>
+            <button type="button" class="chip" onclick="quickReact('${p.id}','😂 Haha!')">😂 Haha</button>
+          </div>
+          <div class="comment-box">
+            ${commentsHtml}
+            <div style="display:flex; gap:6px; margin-top:6px;">
+              <input type="text" id="comm-${p.id}" placeholder="Scrie un comentariu..." style="margin:0;" onkeydown="if(event.key==='Enter') addComment('${p.id}')" />
+              <button type="button" class="btn btn-sm" onclick="addComment('${p.id}')">Trimite</button>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    async function toggleLike(postId) {
+      const post = allPosts.find(x => x.id === postId);
+      if (!post) return;
+      let likes = Array.isArray(post.likes) ? [...post.likes] : [];
+      if (likes.includes(currentUser.id)) likes = likes.filter(id => id !== currentUser.id);
+      else likes.push(currentUser.id);
+      await sb.from("lna_posts").update({ likes }).eq("id", postId);
+      await loadPosts();
+    }
+
+    async function quickReact(postId, text) {
+      await sb.from("lna_comments").insert({ post_id: postId, user_id: currentUser.id, continut: text });
+      await loadPosts();
+    }
+
+    async function addComment(postId) {
+      const inp = document.getElementById("comm-" + postId);
+      const txt = inp.value.trim();
+      if (!txt) return;
+      inp.value = "";
+      await sb.from("lna_comments").insert({ post_id: postId, user_id: currentUser.id, continut: txt });
+      await loadPosts();
+    }
+
+    async function deletePost(postId) {
+      if (!confirm("Sigur ștergi această postare?")) return;
+      await sb.from("lna_posts").delete().eq("id", postId);
+      await loadPosts();
+    }
+
+    async function reportPost(postId, targetUserId) {
+      const motiv = prompt("De ce raportezi această postare? (ex: spam, reclamă, limbaj nepotrivit)");
+      if (!motiv) return;
+      await sb.from("lna_reports").insert({ reporter_id: currentUser.id, target_post_id: postId, target_user_id: targetUserId, motiv });
+      showMsg("Raportarea a fost trimisă. Mulțumim că păstrezi comunitatea curată!");
+    }
+
+    async function loadFriends() {
+      const { data } = await sb.from("lna_friends").select("*").or(`sender_id.eq.${currentUser.id},receiver_id.eq.${currentUser.id}`);
+      allFriends = data || [];
+      const pendingIn = allFriends.filter(f => f.receiver_id === currentUser.id && f.status === "pending");
+      const badge = document.getElementById("reqBadge");
+      if (pendingIn.length > 0) {
+        badge.textContent = pendingIn.length;
+        badge.style.display = "inline-block";
+      } else {
+        badge.style.display = "none";
+      }
+      renderPeople();
+      updateChatFriends();
+    }
+
+    function getFriendStatus(otherId) {
+      return allFriends.find(f => (f.sender_id === currentUser.id && f.receiver_id === otherId) || (f.receiver_id === currentUser.id && f.sender_id === otherId));
+    }
+
+    function renderPeople() {
+      const q = (document.getElementById("peopleSearch").value || "").toLowerCase();
+      const pendingIn = allFriends.filter(f => f.receiver_id === currentUser.id && f.status === "pending");
+      const reqBox = document.getElementById("friendRequestsBox");
+      if (pendingIn.length > 0) {
+        reqBox.innerHTML = `<div style="background:var(--soft); padding:12px; border-radius:14px; margin-bottom:12px;"><strong>Cereri de prietenie primite:</strong>` +
+          pendingIn.map(r => {
+            const p = allProfiles[r.sender_id] || { nume: "Membru" };
+            return `<div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px;">
+              <span style="cursor:pointer; font-weight:700;" onclick="openMemberProfile('${r.sender_id}')">${escapeHtml(p.nume)}</span>
+              <button type="button" class="btn btn-sm" onclick="acceptFriend('${r.id}')">✅ Acceptă</button>
+            </div>`;
+          }).join("") + `</div>`;
+      } else {
+        reqBox.innerHTML = "";
+      }
+
+      const others = Object.values(allProfiles).filter(p => p.user_id !== currentUser.id &&
+        (`${p.nume} ${p.localitate} ${p.tara}`.toLowerCase().includes(q))
+      );
+
+      document.getElementById("peopleList").innerHTML = others.map(p => {
+        const rel = getFriendStatus(p.user_id);
+        let actionBtn = `<button type="button" class="btn btn-sm" onclick="sendFriendReq('${p.user_id}')">➕ Adaugă prieten</button>`;
+        if (rel) {
+          if (rel.status === "accepted") actionBtn = `<button type="button" class="btn btn-ghost btn-sm" onclick="openChatWith('${p.user_id}')">💬 Mesaj</button>`;
+          else if (rel.status === "pending") actionBtn = `<span class="chip">⏳ Cerere trimisă</span>`;
+          else if (rel.status === "blocked") actionBtn = `<span class="chip">🚫 Blocat</span>`;
+        }
+        return `<div style="display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid var(--border); gap:10px;">
+          <div class="author-box" onclick="openMemberProfile('${p.user_id}')">
+            ${renderAvatarHTML(p)}
+            <div>
+              <strong>${escapeHtml(p.nume)}</strong>
+              <div style="font-size:0.82rem; color:var(--muted);">📍 ${escapeHtml([p.localitate, p.tara].filter(Boolean).join(", "))}</div>
+            </div>
+          </div>
+          <div style="display:flex; gap:6px;">
+            ${actionBtn}
+            <button type="button" class="chip" onclick="blockUser('${p.user_id}')" title="Blochează">🚫</button>
+          </div>
+        </div>`;
+      }).join("") || `<p style="color:var(--muted);">Niciun membru găsit.</p>`;
+    }
+
+    async function sendFriendReq(targetId) {
+      await sb.from("lna_friends").insert({ sender_id: currentUser.id, receiver_id: targetId, status: "pending" });
+      showMsg("Cerere de prietenie trimisă!");
+      await loadFriends();
+    }
+
+    async function acceptFriend(relId) {
+      await sb.from("lna_friends").update({ status: "accepted" }).eq("id", relId);
+      showMsg("Acum sunteți prieteni!");
+      await loadFriends();
+    }
+
+    async function blockUser(targetId) {
+      if (!confirm("Blochezi acest utilizator? Nu îi vei mai vedea postările.")) return;
+      await sb.from("lna_friends").upsert({ sender_id: currentUser.id, receiver_id: targetId, status: "blocked" }, { onConflict: "sender_id,receiver_id" });
+      await loadFriends();
+      renderPosts();
+    }
+
+    function updateChatFriends() {
+      const accepted = allFriends.filter(f => f.status === "accepted");
+      const sel = document.getElementById("chatFriendSelect");
+      const prev = sel.value;
+      sel.innerHTML = `<option value="">-- Alege un prieten pentru conversație --</option>` +
+        accepted.map(f => {
+          const fid = f.sender_id === currentUser.id ? f.receiver_id : f.sender_id;
+          const p = allProfiles[fid] || { nume: "Prieten" };
+          return `<option value="${fid}">${escapeHtml(p.nume)}</option>`;
+        }).join("");
+      if (prev) sel.value = prev;
+    }
+
+    function openChatWith(userId) {
+      closeMemberModal();
+      switchTab("messages");
+      document.getElementById("chatFriendSelect").value = userId;
+      loadMessages();
+    }
+
+    async function loadMessages() {
+      const fid = document.getElementById("chatFriendSelect").value;
+      const box = document.getElementById("messagesBox");
+      if (!fid) {
+        box.innerHTML = `<p style="color:var(--muted); text-align:center;">Selectează un prieten din listă.</p>`;
+        return;
+      }
+      const { data } = await sb.from("lna_messages").select("*")
+        .or(`and(sender_id.eq.${currentUser.id},receiver_id.eq.${fid}),and(sender_id.eq.${fid},receiver_id.eq.${currentUser.id})`)
+        .order("created_at", { ascending: true });
+
+      box.innerHTML = (data || []).map(m => {
+        const mine = m.sender_id === currentUser.id;
+        const isImg = m.continut.startsWith("[IMG]");
+        const body = isImg ? `<img src="${m.continut.replace('[IMG]','')}" style="max-width:220px; border-radius:10px; display:block;">` : escapeHtml(m.continut);
+        return `<div class="msg-bubble ${mine ? 'msg-mine' : 'msg-theirs'}">${body}</div>`;
+      }).join("") || `<p style="color:var(--muted); text-align:center;">Niciun mesaj încă. Spune „Salut!” 👋</p>`;
+      box.scrollTop = box.scrollHeight;
+    }
+
+    async function sendMessage() {
+      const fid = document.getElementById("chatFriendSelect").value;
+      if (!fid) return showMsg("Alege mai întâi un prieten din listă.", true);
+      const inp = document.getElementById("msgInput");
+      const file = document.getElementById("msgFile").files[0];
+      const txt = inp.value.trim();
+
+      if (file) {
+        const url = await uploadImage(file);
+        if (url) await sb.from("lna_messages").insert({ sender_id: currentUser.id, receiver_id: fid, continut: "[IMG]" + url });
+        document.getElementById("msgFile").value = "";
+      }
+      if (txt) {
+        inp.value = "";
+        await sb.from("lna_messages").insert({ sender_id: currentUser.id, receiver_id: fid, continut: txt });
+      }
+      await loadMessages();
+    }
+
+    function openMemberProfile(userId) {
+      if (userId === currentUser.id) return switchTab("profile");
+      const p = allProfiles[userId];
+      if (!p) return;
+      const rel = getFriendStatus(userId);
+      let btnHtml = `<button type="button" class="btn btn-sm" onclick="sendFriendReq('${userId}'); closeMemberModal();">➕ Adaugă prieten</button>`;
+      if (rel && rel.status === "accepted") btnHtml = `<button type="button" class="btn btn-sm" onclick="openChatWith('${userId}')">💬 Trimite mesaj</button>`;
+      else if (rel && rel.status === "pending") btnHtml = `<span class="chip">⏳ Cerere trimisă</span>`;
+
+      const userPosts = allPosts.filter(x => x.user_id === userId);
+      const avHtml = p.avatar_url ? `<img src="${p.avatar_url}" class="profile-avatar-lg">` : `<div class="profile-avatar-lg">${(p.nume||'M')[0].toUpperCase()}</div>`;
+
+      document.getElementById("memberModalBody").innerHTML = `
+        <div class="profile-cover"></div>
+        ${avHtml}
+        <h2 style="margin:8px 0 2px;">${escapeHtml(p.nume)}</h2>
+        <p style="margin:0 0 8px; color:var(--muted);">📍 ${escapeHtml([p.localitate, p.tara].filter(Boolean).join(", "))}</p>
+        <p style="margin:0 0 12px;">${escapeHtml(p.bio || "")}</p>
+        <div style="margin-bottom:14px;">${btnHtml}</div>
+        <hr style="border:none; border-top:1px solid var(--border); margin:12px 0;" />
+        <h4>Postările lui ${escapeHtml(p.nume)} (${userPosts.length})</h4>
+        ${userPosts.map(up => `<div class="card" style="padding:12px;"><p style="margin:0; white-space:pre-line;">${escapeHtml(parsePostContent(up.continut).text)}</p>${up.image_url ? `<img src="${up.image_url}" class="post-img">` : ""}</div>`).join("") || `<p style="color:var(--muted);">Nicio postare încă.</p>`}
+      `;
+      document.getElementById("memberModal").style.display = "flex";
+    }
+
+    function closeMemberModal() {
+      document.getElementById("memberModal").style.display = "none";
+    }
+
+    function switchTab(name) {
+      ["feed", "people", "messages", "profile"].forEach(t => {
+        document.getElementById("view-" + t).style.display = (t === name) ? "block" : "none";
+        document.getElementById("tab-" + t).classList.toggle("active", t === name);
+      });
+      if (name === "messages") loadMessages();
+      if (name === "people") loadFriends();
+    }
+
+    async function deleteMyAccount() {
+      if (!confirm("Ești sigur? Contul tău, postările și mesajele din La Noi Acasă vor fi șterse definitiv.")) return;
+      const { error } = await sb.rpc("lna_delete_my_account");
+      if (error) return showMsg("Eroare ștergere: " + error.message, true);
+      await sb.auth.signOut();
+      location.reload();
+    }
+
+    function escapeHtml(str) {
+      return String(str || "").replace(/[&<>"']/g, s => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[s]));
+    }
+
+    // Verificare live la fiecare 12 secunde
+    setInterval(async () => {
+      if (!currentUser) return;
+      const { data } = await sb.from("lna_posts").select("id").order("created_at", { ascending: false }).limit(1);
+      if (data && data[0] && latestPostId && data[0].id !== latestPostId) {
+        document.getElementById("newPostsBanner").style.display = "block";
+      }
+      if (document.getElementById("view-messages").style.display === "block" && document.getElementById("chatFriendSelect").value) {
+        loadMessages();
+      }
+    }, 12000);
+
+    initSession();
+  </script>
+</body>
+</html>
