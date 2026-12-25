@@ -414,21 +414,24 @@
 
         <div id="newPostsBanner" class="new-banner" onclick="loadPosts(true)">🔔 Au apărut postări noi! Apasă aici să le vezi.</div>
 
-        <!-- Filtre Țară & Tip -->
-        <div class="filter-row" id="countryFilters">
-          <button type="button" class="chip active" onclick="setCountryFilter('TOATE', this)">🌍 Toate țările</button>
-          <button type="button" class="chip" onclick="setCountryFilter('România', this)">🇷🇴 România</button>
-          <button type="button" class="chip" onclick="setCountryFilter('Germania', this)">🇩🇪 Germania</button>
-          <button type="button" class="chip" onclick="setCountryFilter('Italia', this)">🇮🇹 Italia</button>
-          <button type="button" class="chip" onclick="setCountryFilter('UK', this)">🇬🇧 UK</button>
-          <button type="button" class="chip" onclick="setCountryFilter('Spania', this)">🇪🇸 Spania</button>
-        </div>
-        <div class="filter-row" id="tagFilters">
-          <button type="button" class="chip active" onclick="setTagFilter('TOATE', this)">Toate postările</button>
-          <button type="button" class="chip" onclick="setTagFilter('💬 Discuție / Poveste', this)">💬 Discuții</button>
-          <button type="button" class="chip" onclick="setTagFilter('📸 Poză / Moment', this)">📸 Poze</button>
-          <button type="button" class="chip" onclick="setTagFilter('🤝 Cer / Ofer Ajutor', this)">🤝 Cer / Ofer Ajutor</button>
-        </div>
+        <!-- Camere & Grupuri pe Țări & Interese -->
+    <div class="card" style="padding: 12px 14px; margin-bottom: 12px;">
+      <div style="font-size: 0.85rem; font-weight: 700; color: #1e3a8a; margin-bottom: 8px;">🚪 Intră într-o Cameră a Comunității:</div>
+      <div class="filter-row" id="roomFilters" style="margin-bottom: 8px;">
+        <button type="button" class="chip active" onclick="enterRoom('TOATE', 'TOATE', '🏡 Toată Comunitatea', 'Vezi toate postările, pozele și sondajele românilor de pretutindeni.', this)">🏡 Toată Comunitatea</button>
+        <button type="button" class="chip" onclick="enterRoom('România', 'TOATE', '🇷🇴 Acasă în România', 'Discuții, recomandări și noutăți din orașele și satele României.', this)">🇷🇴 România</button>
+        <button type="button" class="chip" onclick="enterRoom('Germania', 'TOATE', '🇩🇪 Români în Germania', 'Comunitatea românilor din Germania: sfaturi, joburi, acte și întâlniri.', this)">🇩🇪 Germania</button>
+        <button type="button" class="chip" onclick="enterRoom('Italia', 'TOATE', '🇮🇹 Români în Italia', 'Locul românilor din Italia: povești, sprijin și informații utile.', this)">🇮🇹 Italia</button>
+        <button type="button" class="chip" onclick="enterRoom('UK', 'TOATE', '🇬🇧 Români în UK', 'Comunitatea românilor din Marea Britanie: experiențe, sfaturi și ajutor.', this)">🇬🇧 UK</button>
+        <button type="button" class="chip" onclick="enterRoom('Spania', 'TOATE', '🇪🇸 Români în Spania', 'Românii din Spania: noutăți, recomandări și discuții libere.', this)">🇪🇸 Spania</button>
+        <button type="button" class="chip" onclick="enterRoom('TOATE', '🤝 Cer / Ofer Ajutor', '🤝 Ajutor, Transport & Colete', 'Ai nevoie de transport, un meseriaș, o chirie sau vrei să ajuți pe cineva? Scrie aici!', this)">🤝 Ajutor & Transport</button>
+        <button type="button" class="chip" onclick="enterRoom('TOATE', '📸 Poză / Moment', '📸 Galerie & Momente', 'Fotografii de acasă, peisaje, rețete și amintiri frumoase.', this)">📸 Galerie & Momente</button>
+      </div>
+      <div id="activeRoomBanner" style="background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 12px; padding: 10px 12px; font-size: 0.88rem; color: #1e3a8a;">
+        <strong>🏡 Ești în: Toată Comunitatea</strong> — Vezi toate postările, pozele și sondajele românilor de pretutindeni.
+      </div>
+    </div>
+
 
         <div id="postsList"></div>
       </section>
@@ -479,9 +482,15 @@
             <p id="myLocPreview" style="margin:0 0 8px; color:var(--muted); font-size:0.9rem;">📍 România</p>
             <p id="myBioPreview" style="margin:0 0 14px; font-size:0.95rem;"></p>
 
-                   <div style="margin-top: 12px;">
-          <button type="button" class="btn" style="background: #e2e8f0; color: #0f172a; font-weight: 700;" onclick="const el=document.getElementById('editProfileBox'); el.style.display = el.style.display==='none' ? 'block' : 'none';">✏️ Editează profilul</button>
-        </div>
+                     <div style="margin-top: 12px; display: flex; gap: 8px; flex-wrap: wrap;">
+       <button type="button" class="btn" style="background: #e2e8f0; color: #0f172a; font-weight: 700;" onclick="const el=document.getElementById('editProfileBox'); el.style.display = el.style.display==='none' ? 'block' : 'none';">✏️ Editează profilul</button>
+       <button type="button" id="adminPanelBtn" class="btn" style="display: none; background: #fee2e2; color: #b91c1c; font-weight: 700;" onclick="toggleAdminPanel()">🛡️ Panou Admin</button>
+     </div>
+     <div id="adminPanelBox" style="display: none; margin-top: 14px; border: 1px solid #fecaca; background: #fff5f5; border-radius: 14px; padding: 14px;">
+       <h3 style="margin: 0 0 8px; color: #991b1b;">🛡️ Raportări & Moderare (Doar Admin)</h3>
+       <div id="adminReportsList" style="font-size: 0.9rem; color: #334155;">Se încarcă raportările...</div>
+     </div>
+
         <div id="editProfileBox" style="display: none; margin-top: 14px; border-top: 1px solid var(--border); padding-top: 14px;">
 
             <h3 style="margin-top:0;">Editează profilul de socializare</h3>
@@ -662,7 +671,52 @@
       await loadProfiles();
       await loadFriends();
       await loadPosts(true);
+    if (myProfile && myProfile.is_admin) { const ab = document.getElementById("adminPanelBtn"); if (ab) ab.style.display = "inline-flex"; }
+
     }
+  async function toggleAdminPanel() {
+    const box = document.getElementById("adminPanelBox");
+    if (!box) return;
+    const isHidden = box.style.display === "none";
+    box.style.display = isHidden ? "block" : "none";
+    if (isHidden) await loadAdminReports();
+  }
+
+  async function loadAdminReports() {
+    const list = document.getElementById("adminReportsList");
+    if (!list) return;
+    list.innerHTML = "Se încarcă...";
+    const { data: reps, error } = await sb.from("lna_reports").select("*").order("created_at", { ascending: false });
+    if (error) { list.innerHTML = "Eroare: " + escapeHtml(error.message); return; }
+    if (!reps || !reps.length) { list.innerHTML = "✅ Nu există nicio raportare activă. Comunitatea este curată!"; return; }
+    list.innerHTML = reps.map(r => {
+      const post = allPosts.find(p => p.id === r.post_id);
+      const preview = post ? escapeHtml(post.continut).slice(0, 120) : "(Postare deja ștearsă)";
+      return `<div style="background:#fff; border:1px solid #fecaca; border-radius:10px; padding:10px; margin-bottom:8px;">
+        <div style="font-weight:700; color:#b91c1c;">🚩 Motiv: ${escapeHtml(r.motiv || "Nespecificat")}</div>
+        <div style="font-size:0.85rem; color:#475569; margin:4px 0;">Postare: "${preview}"</div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:6px;">
+          ${post ? `<button type="button" class="btn" style="background:#dc2626; color:#fff; padding:5px 10px; font-size:0.82rem;" onclick="adminDeleteReported('${r.id}', '${r.post_id}')">🗑️ Șterge postarea</button>` : ""}
+          <button type="button" class="btn" style="background:#e2e8f0; color:#0f172a; padding:5px 10px; font-size:0.82rem;" onclick="adminDismissReport('${r.id}')">✅ Ignoră raportarea</button>
+        </div>
+      </div>`;
+    }).join("");
+  }
+
+  async function adminDeleteReported(reportId, postId) {
+    if (!confirm("Ștergi definitiv această postare raportată?")) return;
+    await sb.from("lna_posts").delete().eq("id", postId);
+    await sb.from("lna_reports").delete().eq("id", reportId);
+    showMsg("Postarea a fost ștearsă!");
+    await loadPosts(true);
+    await loadAdminReports();
+  }
+
+  async function adminDismissReport(reportId) {
+    await sb.from("lna_reports").delete().eq("id", reportId);
+    showMsg("Raportare închisă.");
+    await loadAdminReports();
+  }
 
     function fillMyProfileUI() {
       if (!myProfile) return;
@@ -721,6 +775,17 @@
       (data || []).forEach(p => { allProfiles[p.user_id] = p; });
       renderPeople();
     }
+  function enterRoom(country, tag, title, desc, btn) {
+    activeCountry = country;
+    activeTag = tag;
+    document.querySelectorAll("#roomFilters .chip").forEach(c => c.classList.remove("active"));
+    if (btn) btn.classList.add("active");
+    const banner = document.getElementById("activeRoomBanner");
+    if (banner) banner.innerHTML = `<strong>${title}</strong> — ${desc}`;
+    const postTagEl = document.getElementById("postTag");
+    if (postTagEl && tag !== "TOATE") postTagEl.value = tag;
+    renderPosts();
+  }
 
     function setCountryFilter(c, btn) {
       countryFilter = c;
@@ -1141,6 +1206,50 @@ if (!currentUser) return document.getElementById("authSection").scrollIntoView({
     }, 12000);
 
     initSession();
+  async function toggleAdminPanel() {
+    const box = document.getElementById("adminPanelBox");
+    if (!box) return;
+    const isHidden = box.style.display === "none";
+    box.style.display = isHidden ? "block" : "none";
+    if (isHidden) await loadAdminReports();
+  }
+
+  async function loadAdminReports() {
+    const list = document.getElementById("adminReportsList");
+    if (!list) return;
+    list.innerHTML = "Se încarcă...";
+    const { data: reps, error } = await sb.from("lna_reports").select("*").order("created_at", { ascending: false });
+    if (error) { list.innerHTML = "Eroare: " + escapeHtml(error.message); return; }
+    if (!reps || !reps.length) { list.innerHTML = "✅ Nu există nicio raportare activă. Comunitatea este curată!"; return; }
+    list.innerHTML = reps.map(r => {
+      const post = allPosts.find(p => p.id === r.post_id);
+      const preview = post ? escapeHtml(post.continut).slice(0, 120) : "(Postare deja ștearsă)";
+      return `<div style="background:#fff; border:1px solid #fecaca; border-radius:10px; padding:10px; margin-bottom:8px;">
+        <div style="font-weight:700; color:#b91c1c;">🚩 Motiv: ${escapeHtml(r.motiv || "Nespecificat")}</div>
+        <div style="font-size:0.85rem; color:#475569; margin:4px 0;">Postare: "${preview}"</div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:6px;">
+          ${post ? `<button type="button" class="btn" style="background:#dc2626; color:#fff; padding:5px 10px; font-size:0.82rem;" onclick="adminDeleteReported('${r.id}', '${r.post_id}')">🗑️ Șterge postarea</button>` : ""}
+          <button type="button" class="btn" style="background:#e2e8f0; color:#0f172a; padding:5px 10px; font-size:0.82rem;" onclick="adminDismissReport('${r.id}')">✅ Ignoră raportarea</button>
+        </div>
+      </div>`;
+    }).join("");
+  }
+
+  async function adminDeleteReported(reportId, postId) {
+    if (!confirm("Ștergi definitiv această postare raportată?")) return;
+    await sb.from("lna_posts").delete().eq("id", postId);
+    await sb.from("lna_reports").delete().eq("id", reportId);
+    showMsg("Postarea a fost ștearsă!");
+    await loadPosts(true);
+    await loadAdminReports();
+  }
+
+  async function adminDismissReport(reportId) {
+    await sb.from("lna_reports").delete().eq("id", reportId);
+    showMsg("Raportare închisă.");
+    await loadAdminReports();
+  }
+
   </script>
 </body>
 </html>
