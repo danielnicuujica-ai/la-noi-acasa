@@ -351,7 +351,7 @@ head>
     <a href="https://de-ai-nostri.vercel.app" target="_blank" rel="noopener" style="color: #fbcfe8; text-decoration: none; padding: 2px 8px; border-radius: 999px; background: rgba(236,72,153,0.16);">💖 De-ai Noștri</a>
     <a href="https://ce-gatim-azi.vercel.app" target="_blank" rel="noopener" style="color: #bbf7d0; text-decoration: none; padding: 2px 8px; border-radius: 999px; background: rgba(34,197,94,0.16);">🍲 Ce gătim azi??</a>
     <a href="https://teste-fulger.vercel.app" target="_blank" rel="noopener" style="color: #fef08a; text-decoration: none; padding: 2px 8px; border-radius: 999px; background: rgba(234,179,8,0.16);">⚡ Teste Fulger</a>
-    <a href="https://servicii-birou-oferte.vercel.app" target="_blank" rel="noopener" style="color: #bae6fd; text-decoration: none; padding: 2px 8px; border-radius: 999px; background: rgba(14,165,233,0.16);">📰 Știri</a>
+    <a href="https://servicii-birou-oferte.vercel.app" target="_blank" rel="noopener" style="color: #bae6fd; text-decoration: none; padding: 2px 8px; border-radius: 999px; background: rgba(14,165,233,0.16);">📰 servicii-birou-oferte</a>
     <a href="https://albume-de-jurnale.vercel.app" target="_blank" rel="noopener" style="color: #e9d5ff; text-decoration: none; padding: 2px 8px; border-radius: 999px; background: rgba(168,85,247,0.16);">🌸 Albume de Jurnale</a>
   </nav>
 
@@ -992,8 +992,9 @@ head>
     const post = allPosts.find(p => p.id === postId);
     const txt = post ? parsePostContent(post.continut).text.slice(0, 140) : "Hai în comunitatea românilor!";
     const msg = `🏡 La Noi Acasă — "${txt}"\nIntră aici: https://la-noi-acasa.vercel.app`;
-    window.open("https://whatsapp.com" + encodeURIComponent(msg), "_blank", "noopener");
-  }
+    window.open("https://" + "wa.me/?text=" + encodeURIComponent(msg), "_blank", "noopener");
+
+     }
 
   function sharePostFB() {
     window.open("https://facebook.com/sharer/sharer.php?u=" + encodeURIComponent("https://la-noi-acasa.vercel.app"), "_blank", "noopener");
