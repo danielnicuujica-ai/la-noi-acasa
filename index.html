@@ -4,6 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>La Noi Acasă — Comunitatea Românilor din Țară și Diasporă</title>
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="theme-color" content="#1e3a8a" />
+  <link rel="apple-touch-icon" href="/icon-192.png" />
+
   <script defer src="/_vercel/insights/script.js"></script>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -361,6 +365,8 @@
       <a href="https://de-ai-nostri.vercel.app" target="_blank" rel="noopener" class="pill-btn">💖 De-ai Noștri</a>
       <a href="https://atelier-digital-peach.vercel.app" target="_blank" rel="noopener" class="pill-btn">Atelier Digital</a>
       <button type="button" class="pill-btn" onclick="toggleDark()">🌓 Temă</button>
+  <button type="button" id="installAppBtn" class="pill-btn" style="display: none; background: #16a34a; border-color: #22c55e; font-weight: 700;" onclick="installPWA()">📲 Instalează aplicația</button>
+
     </div>
     <div style="display: flex; align-items: stretch; background: #eff6ff; color: #1e3a8a; border-top: 1px solid #bfdbfe;">
       <div style="display: flex; width: 12px; flex-shrink: 0;">
@@ -1291,6 +1297,32 @@ if (!currentUser) return document.getElementById("authSection").scrollIntoView({
     await sb.from("lna_reports").delete().eq("id", reportId);
     showMsg("Raportare închisă.");
     await loadAdminReports();
+  }
+  let deferredPrompt = null;
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("/sw.js").catch(() => {});
+  }
+  const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone;
+  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    const btn = document.getElementById("installAppBtn");
+    if (btn && !isStandalone) btn.style.display = "inline-flex";
+  });
+  if (isIOS && !isStandalone) {
+    const btn = document.getElementById("installAppBtn");
+    if (btn) btn.style.display = "inline-flex";
+  }
+  async function installPWA() {
+    if (deferredPrompt) {
+      deferredPrompt.prompt();
+      const { outcome } = await deferredPrompt.userChoice;
+      if (outcome === "accepted") document.getElementById("installAppBtn").style.display = "none";
+      deferredPrompt = null;
+    } else if (isIOS) {
+      alert("📲 Pe iPhone / Safari:\n1. Apasă jos pe butonul Partajează (pătratul cu săgeată în sus ⬆️).\n2. Derulează și alege «Adaugă pe ecranul principal» (Add to Home Screen).");
+    }
   }
 
   </script>
