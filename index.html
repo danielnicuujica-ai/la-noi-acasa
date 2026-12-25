@@ -344,6 +344,17 @@ head>
 <body>
   <div class="wrap">
     <!-- Hero Banner -->
+  <!-- Meniu discret ecosistem -->
+  <nav style="display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; align-items: center; background: #0f172a; color: #cbd5e1; padding: 7px 12px; border-radius: 14px; margin-bottom: 10px; font-size: 0.78rem; border: 1px solid #1e293b;">
+    <span style="color: #94a3b8; font-weight: 700;">✨ Ecosistem:</span>
+    <a href="https://atelier-digital-peach.vercel.app" target="_blank" rel="noopener" style="color: #e2e8f0; text-decoration: none; padding: 2px 8px; border-radius: 999px; background: rgba(255,255,255,0.08);">Atelier Digital</a>
+    <a href="https://de-ai-nostri.vercel.app" target="_blank" rel="noopener" style="color: #fbcfe8; text-decoration: none; padding: 2px 8px; border-radius: 999px; background: rgba(236,72,153,0.16);">💖 De-ai Noștri</a>
+    <a href="https://ce-gatim-azi.vercel.app" target="_blank" rel="noopener" style="color: #bbf7d0; text-decoration: none; padding: 2px 8px; border-radius: 999px; background: rgba(34,197,94,0.16);">🍲 Ce gătim azi??</a>
+    <a href="https://teste-fulger.vercel.app" target="_blank" rel="noopener" style="color: #fef08a; text-decoration: none; padding: 2px 8px; border-radius: 999px; background: rgba(234,179,8,0.16);">⚡ Teste Fulger</a>
+    <a href="https://servicii-birou-oferte.vercel.app" target="_blank" rel="noopener" style="color: #bae6fd; text-decoration: none; padding: 2px 8px; border-radius: 999px; background: rgba(14,165,233,0.16);">📰 Știri</a>
+    <a href="https://albume-de-jurnale.vercel.app" target="_blank" rel="noopener" style="color: #e9d5ff; text-decoration: none; padding: 2px 8px; border-radius: 999px; background: rgba(168,85,247,0.16);">🌸 Albume de Jurnale</a>
+  </nav>
+
    <header id="heroHeader" style="margin-bottom: 18px; border-radius: 22px; overflow: hidden; box-shadow: 0 18px 40px -24px rgba(29, 78, 216, 0.55); border: 1px solid var(--border); background: #0f172a;">
     <img src="banner-acasa.jpg" alt="La Noi Acasă — Comunitatea românilor din țară și din diaspora" style="display: block; width: 100%; height: auto;">
     <div style="display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; padding: 10px 14px; background: linear-gradient(135deg, #0f172a, #1e3a8a);">
@@ -351,6 +362,22 @@ head>
       <a href="https://atelier-digital-peach.vercel.app" target="_blank" rel="noopener" class="pill-btn">Atelier Digital</a>
       <button type="button" class="pill-btn" onclick="toggleDark()">🌓 Temă</button>
     </div>
+    <div style="display: flex; align-items: stretch; background: #eff6ff; color: #1e3a8a; border-top: 1px solid #bfdbfe;">
+      <div style="display: flex; width: 12px; flex-shrink: 0;">
+        <span style="flex:1; background:#002B7F;"></span>
+        <span style="flex:1; background:#FCD116;"></span>
+        <span style="flex:1; background:#CE1126;"></span>
+      </div>
+      <div style="flex: 1; padding: 10px 14px; text-align: center; font-size: 0.9rem;">
+        <strong>🇷🇴 Rețeaua de socializare a românilor din țară și din diasporă</strong> — Fă-ți prieteni noi, postează poze, votează în sondaje și vorbește în privat. Gratuit și fără reclame!
+      </div>
+      <div style="display: flex; width: 12px; flex-shrink: 0;">
+        <span style="flex:1; background:#002B7F;"></span>
+        <span style="flex:1; background:#FCD116;"></span>
+        <span style="flex:1; background:#CE1126;"></span>
+      </div>
+    </div>
+
   </header>
 
 
@@ -947,6 +974,9 @@ head>
             <button type="button" class="chip ${liked ? 'active' : ''}" onclick="toggleLike('${p.id}')">${liked ? '❤️' : '🤍'} Îmi place (${likes.length})</button>
             <button type="button" class="chip" onclick="quickReact('${p.id}','👏 Bravo!')">👏 Bravo</button>
             <button type="button" class="chip" onclick="quickReact('${p.id}','😂 Haha!')">😂 Haha</button>
+        <button type="button" class="chip" style="background:#dcfce7; color:#166534; border-color:#86efac;" onclick="sharePostWA('${p.id}')">📲 WhatsApp</button>
+        <button type="button" class="chip" style="background:#dbeafe; color:#1e40af; border-color:#93c5fd;" onclick="sharePostFB()">📘 Facebook</button>
+
           </div>
           <div class="comment-box">
             ${commentsHtml}
@@ -958,6 +988,16 @@ head>
         </article>
       `;
     }
+  function sharePostWA(postId) {
+    const post = allPosts.find(p => p.id === postId);
+    const txt = post ? parsePostContent(post.continut).text.slice(0, 140) : "Hai în comunitatea românilor!";
+    const msg = `🏡 La Noi Acasă — "${txt}"\nIntră aici: https://la-noi-acasa.vercel.app`;
+    window.open("https://whatsapp.com" + encodeURIComponent(msg), "_blank", "noopener");
+  }
+
+  function sharePostFB() {
+    window.open("https://facebook.com/sharer/sharer.php?u=" + encodeURIComponent("https://la-noi-acasa.vercel.app"), "_blank", "noopener");
+  }
 
     async function toggleLike(postId) {
 if (!currentUser) return document.getElementById("authSection").scrollIntoView({ behavior: "smooth" });
