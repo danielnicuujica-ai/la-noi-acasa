@@ -365,7 +365,8 @@
       <a href="https://de-ai-nostri.vercel.app" target="_blank" rel="noopener" class="pill-btn">💖 De-ai Noștri</a>
       <a href="https://atelier-digital-peach.vercel.app" target="_blank" rel="noopener" class="pill-btn">Atelier Digital</a>
       <button type="button" class="pill-btn" onclick="toggleDark()">🌓 Temă</button>
-  <button type="button" id="installAppBtn" class="pill-btn" style="display:  inline-flex; background: #16a34a; border-color: #22c55e; font-weight: 700;" onclick="installPWA()">📲 Instalează aplicația</button>
+  <button type="button" id="installAppBtn" class="pill-btn" style="display: inline-flex; background: #16a34a; border-color: #22c55e; font-weight: 700;" onclick="installPWA()">📲 Instalează aplicația</button>
+  <button type="button" id="notifBellBtn" class="pill-btn" style="display: none; position: relative; font-weight: 700;" onclick="toggleNotifPanel()">🔔 Notificări <span id="notifBadge" style="display:none; background:#ef4444; color:#fff; border-radius:999px; padding:1px 6px; font-size:0.75rem; margin-left:4px;">0</span></button>
 
     </div>
     <div style="display: flex; align-items: stretch; background: #eff6ff; color: #1e3a8a; border-top: 1px solid #bfdbfe;">
@@ -385,6 +386,13 @@
     </div>
 
   </header>
+  <div id="notifPanel" style="display: none; max-width: 720px; margin: 0 auto 12px; background: #fff; border: 1px solid #cbd5e1; border-radius: 14px; padding: 12px 14px; box-shadow: 0 8px 20px rgba(15,23,42,0.12); color: #0f172a;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+      <strong style="color: #1e3a8a;">🔔 Notificările tale recente</strong>
+      <button type="button" class="chip" style="padding: 3px 10px; font-size: 0.8rem;" onclick="toggleNotifPanel()">✕ Închide</button>
+    </div>
+    <div id="notifList" style="font-size: 0.88rem; color: #334155;">Nu ai notificări noi.</div>
+  </div>
 
 
     <div id="statusBox" class="alert"></div>
@@ -801,6 +809,8 @@
       allProfiles[currentUser.id] = data;
       fillMyProfileUI();
       renderPosts();
+    updateNotifications();
+
       showMsg("Profil actualizat cu succes!");
     }
 
@@ -820,6 +830,8 @@
     const postTagEl = document.getElementById("postTag");
     if (postTagEl && tag !== "TOATE") postTagEl.value = tag;
     renderPosts();
+    updateNotifications();
+
   }
 
     function setCountryFilter(c, btn) {
@@ -872,6 +884,8 @@
       allPosts = (posts || []).map(p => ({ ...p, comments: commMap[p.id] || [] }));
       if (allPosts.length > 0) latestPostId = allPosts[0].id;
       renderPosts();
+updateNotifications();
+
     }
 
     function parsePostContent(raw) {
@@ -1324,6 +1338,56 @@ if (!currentUser) return document.getElementById("authSection").scrollIntoView({
       alert("📲 Pe iPhone / Safari:\n1. Apasă jos pe butonul Partajează (pătratul cu săgeată în sus ⬆️).\n2. Derulează și alege «Adaugă pe ecranul principal» (Add to Home Screen).");
     } else {
       alert("📲 Pentru a instala aplicația pe telefon:\n1. Dacă ai deschis link-ul din Facebook sau TikTok, apasă sus pe cele 3 puncte (⋮) și alege «Deschide în Chrome / Safari».\n2. Apoi apasă din nou pe butonul verde «Instalează aplicația» (sau în meniu -> «Adaugă pe ecranul principal»).");
+    }
+  }
+  function updateNotifications() {
+    const bellBtn = document.getElementById("notifBellBtn");
+    const badge = document.getElementById("notifBadge");
+    const listEl = document.getElementById("notifList");
+    if (!currentUser || !bellBtn) return;
+    bellBtn.style.display = "inline-flex";
+
+    const items = [];
+    // 1. Cereri de prietenie primite în așteptare
+    (allFriends || []).filter(f => f.receiver_id === currentUser.id && f.status === "pending").forEach(f => {
+      const sender = allProfiles[f.sender_id];
+      const name = sender ? sender.nume : "Un membru";
+      items.push({ ts: new Date(f.created_at || Date.now()).getTime(), text: `🤝 <strong>${escapeHtml(name)}</strong> ți-a trimis o cerere de prietenie.` });
+    });
+
+    // 2. Comentarii la postările tale (excluzând voturile de sondaj)
+    (allPosts || []).filter(p => p.user_id === currentUser.id).forEach(p => {
+      (p.comments || []).filter(c => c.user_id !== currentUser.id && !c.continut.startsWith("[VOTE:")).forEach(c => {
+        const author = allProfiles[c.user_id];
+        const name = author ? author.nume : "Cineva";
+        items.push({ ts: new Date(c.created_at || Date.now()).getTime(), text: `💬 <strong>${escapeHtml(name)}</strong> a comentat: „${escapeHtml(c.continut).slice(0, 60)}”` });
+      });
+    });
+
+    items.sort((a, b) => b.ts - a.ts);
+    const lastSeen = Number(localStorage.getItem("lna_notif_seen_" + currentUser.id) || 0);
+    const unread = items.filter(it => it.ts > lastSeen).length;
+
+    if (badge) {
+      badge.textContent = unread;
+      badge.style.display = unread > 0 ? "inline-block" : "none";
+    }
+    if (listEl) {
+      listEl.innerHTML = items.length
+        ? items.slice(0, 12).map(it => `<div style="padding: 7px 0; border-bottom: 1px solid #f1f5f9;">${it.text}</div>`).join("")
+        : "✅ Nu ai notificări noi momentan.";
+    }
+  }
+
+  function toggleNotifPanel() {
+    const panel = document.getElementById("notifPanel");
+    if (!panel || !currentUser) return;
+    const opening = panel.style.display === "none";
+    panel.style.display = opening ? "block" : "none";
+    if (opening) {
+      localStorage.setItem("lna_notif_seen_" + currentUser.id, String(Date.now()));
+      const badge = document.getElementById("notifBadge");
+      if (badge) badge.style.display = "none";
     }
   }
 
